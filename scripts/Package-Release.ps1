@@ -4,12 +4,13 @@
     Builds GreyHaccess and creates the release archives.
 
 .DESCRIPTION
-    Builds the mod in Release mode without installing it, then writes two archives to the output folder:
+    Builds the mod in Release mode without installing it, builds the installer around its files, then writes to the output folder:
 
-    - GreyHaccess-v<Version>.zip, to extract into the Grey Hack folder by hand.
-    - GreyHaccess-v<Version>-amm.zip, for the Amethyst mod manager. Its manifest installs MelonLoader 0.7.3 when it is missing.
+    - GreyHaccess-Installer.exe, which carries the mod files and installs MelonLoader 0.7.3 when it is missing.
+    - GreyHaccess-v<Version>.zip, with the installer and the same files laid out for extracting into the Grey Hack folder by hand.
+    - GreyHaccess-v<Version>-amm.zip, for the Accessibility Mod Manager. Its manifest installs MelonLoader 0.7.3 when it is missing.
 
-    Entries are sorted and carry a fixed timestamp, so the same build produces byte-identical archives.
+    Entries are sorted and carry a fixed timestamp, and both builds are deterministic, so the same source produces byte-identical files.
 
 .PARAMETER Version
     The release version. It must match <Version> in GreyHaccess.csproj and the MelonInfo attribute in Main.cs.
@@ -67,6 +68,21 @@ foreach ($file in Get-ChildItem -LiteralPath $prismNotices -Recurse -File) {
     $relative = [IO.Path]::GetRelativePath($prismNotices, $file.FullName).Replace('\', '/')
     $files["GreyHaccess/Prism/$relative"] = $file.FullName
 }
+
+# The installer embeds the same files with a checksum list, which it checks before writing anything.
+$payload = Join-Path $root 'obj\installer-payload'
+if (Test-Path -LiteralPath $payload) { Remove-Item -LiteralPath $payload -Recurse -Force }
+$checksums = foreach ($name in $files.Keys) {
+    $destination = Join-Path $payload ($name.Replace('/', '\'))
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
+    Copy-Item -LiteralPath $files[$name] -Destination $destination
+    '{0}  {1}' -f (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant(), $name
+}
+[IO.File]::WriteAllText((Join-Path $payload 'SHA256SUMS.txt'), (($checksums | Sort-Object -CaseSensitive) -join "`n") + "`n")
+dotnet build "$root\installer\GreyHaccess.Installer.csproj" -c Release "-p:PayloadDir=$payload" "-p:Version=$Version" -nologo -v:q
+if ($LASTEXITCODE) { throw 'The installer build failed.' }
+$installer = Join-Path $root 'installer\bin\Release\net48\GreyHaccess-Installer.exe'
+if ((Get-Item -LiteralPath $installer).VersionInfo.ProductVersion -ne $Version) { throw 'The installer does not carry the release version.' }
 
 $manifest = [ordered]@{
     gameId          = 'grey-hack'
@@ -133,13 +149,18 @@ New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 $manual = Join-Path $OutputDir "GreyHaccess-v$Version.zip"
 $managed = Join-Path $OutputDir "GreyHaccess-v$Version-amm.zip"
 
-New-ReleaseZip -Destination $manual -Entries $files
+$standalone = Join-Path $OutputDir 'GreyHaccess-Installer.exe'
+Copy-Item -LiteralPath $installer -Destination $standalone -Force
+
+$manualEntries = [ordered]@{ 'GreyHaccess-Installer.exe' = $installer }
+foreach ($name in $files.Keys) { $manualEntries[$name] = $files[$name] }
+New-ReleaseZip -Destination $manual -Entries $manualEntries
 
 $managedEntries = [ordered]@{ 'manifest.json' = $manifestBytes }
 foreach ($name in $files.Keys) { $managedEntries["files/$name"] = $files[$name] }
 New-ReleaseZip -Destination $managed -Entries $managedEntries
 
-$sums = foreach ($archive in $manual, $managed) {
+$sums = foreach ($archive in $standalone, $manual, $managed) {
     '{0}  {1}' -f (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant(), (Split-Path -Leaf $archive)
 }
 $sums | Set-Content -LiteralPath (Join-Path $OutputDir "GreyHaccess-v$Version-SHA256SUMS.txt") -Encoding utf8NoBOM

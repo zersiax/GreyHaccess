@@ -20,7 +20,7 @@ using System.Collections;
 // referencing game types too early.
 // ============================================================================
 
-[assembly: MelonInfo(typeof(GreyHaccess.Main), "GreyHaccess", "1.3.0", "Florian Beijers")]
+[assembly: MelonInfo(typeof(GreyHaccess.Main), "GreyHaccess", "1.3.1", "Florian Beijers")]
 [assembly: MelonGame("Loading Home", "Grey Hack")]
 
 namespace GreyHaccess

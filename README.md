@@ -2,7 +2,7 @@
 
 GreyHaccess is a free screen reader accessibility mod for [Grey Hack](https://store.steampowered.com/app/605230/Grey_Hack/), the hacking simulator by Loading Home. It reads the game's desktop, windows and terminal through your screen reader and braille display, and adds keyboard controls for everything that otherwise needs the mouse. Speech is in English.
 
-Version 1.3.0 is a beta. It was checked against Grey Hack Steam build 27336674 on 64-bit Windows. So far it has been played live through the early tutorial. The rest has passed automated checks inside the game, but not yet live play. Please [report anything that doesn't work](#reporting-problems).
+Version 1.3.1 is a beta. It was checked against Grey Hack Steam build 27336674 on 64-bit Windows. So far it has been played live through the early tutorial. The rest has passed automated checks inside the game, but not yet live play. Please [report anything that doesn't work](#reporting-problems).
 
 ## What it covers
 
@@ -19,27 +19,37 @@ Version 1.3.0 is a beta. It was checked against Grey Hack Steam build 27336674 o
 
 ## Requirements
 
-- Grey Hack from Steam on 64-bit Windows.
+- Grey Hack from Steam on 64-bit Windows 10 or 11.
 - A screen reader. GreyHaccess reaches it through [Prism 0.17.3](https://github.com/ethindp/prism/releases/tag/v0.17.3), which is included. It was developed and tested with NVDA.
-- MelonLoader 0.7.3. The Amethyst mod manager installs it for you.
+- MelonLoader 0.7.3 or newer. The installer and the Accessibility Mod Manager install it for you.
 
-## Install with the Amethyst mod manager
+## Install with the installer
 
-GreyHaccess is listed in the Amethyst mod manager under Grey Hack, among Zersiax's accessibility mods. Choose it and install it. If the game doesn't have MelonLoader yet, the manager downloads MelonLoader 0.7.3, checks the download and installs it first. Then start your screen reader, start Grey Hack and listen for “GreyHaccess loaded. F1 for help.”
+1. Close Grey Hack.
+2. Download `GreyHaccess-v1.3.1.zip` from the [latest release](https://github.com/zersiax/GreyHaccess/releases/latest), open it and run `GreyHaccess-Installer.exe`. The same page also has `GreyHaccess-Installer.exe` on its own, which works without the ZIP. The installer isn't signed, so Windows SmartScreen may say it protected your PC. Choose More info, then Run anyway.
+3. The installer finds Grey Hack in your Steam libraries and puts the cursor on Install or update. If it doesn't find the game, type the folder that contains `Grey Hack.exe` in the Game folder field, or choose Browse.
+4. Press Enter to install. If MelonLoader 0.7.3 or newer is missing, the installer downloads it from its official GitHub release and checks it first. It then installs GreyHaccess and Prism. The status field announces each step and the result, and a message confirms when it's done.
+5. Start your screen reader, then start Grey Hack. Listen for “GreyHaccess loaded. F1 for help.” The first start with MelonLoader takes a little longer.
+
+The installer keeps your saves and other mods. It writes only files that are missing or different, and backs up any file it replaces. If something goes wrong, it puts the previous files back. Reinstall all files repairs an installation. Its logs and backups are in `%LOCALAPPDATA%\GreyHaccess\Installer`.
+
+## Install with the Accessibility Mod Manager
+
+The [Accessibility Mod Manager](https://github.com/RealAmethyst/AccessibilityModManager) by Amethyst installs and updates accessibility mods for many games. In the manager, open Sources, choose Zersiax and add it. GreyHaccess then appears under Grey Hack. Install it from there. If the game doesn't have MelonLoader yet, the manager downloads MelonLoader 0.7.3, checks the download and installs it first. Then start your screen reader, start Grey Hack and listen for “GreyHaccess loaded. F1 for help.”
 
 ## Install by hand
 
 1. Close Grey Hack and open its folder. In the Steam library, open the context menu on Grey Hack, choose Manage, then Browse local files.
 2. If MelonLoader isn't installed yet, download [MelonLoader.x64.zip, version 0.7.3](https://github.com/LavaGang/MelonLoader/releases/download/v0.7.3/MelonLoader.x64.zip) and extract it into that folder. `version.dll` and the `MelonLoader` folder then sit next to `Grey Hack.exe`.
-3. Download `GreyHaccess-v1.3.0.zip` from the [latest release](https://github.com/zersiax/GreyHaccess/releases/latest) and extract the whole archive into the same folder. Allow it to replace older files.
+3. Extract the whole `GreyHaccess-v1.3.1.zip` into the same folder and allow it to replace older files. You don't need `GreyHaccess-Installer.exe` for this, and you can delete it from the game folder.
 4. Check that `prism.dll` is next to `Grey Hack.exe`, that `GreyHaccess.dll` is in `Mods`, and that the `GreyHaccess` folder holds this manual, the licence and Prism's notices.
 5. Start your screen reader, then start Grey Hack. Listen for “GreyHaccess loaded. F1 for help.” Ctrl+F11 says which output Prism chose.
 
 ## Update or remove
 
-- To update, install the new version the same way. Your game and saves aren't changed.
-- To remove GreyHaccess, delete `Mods\GreyHaccess.dll`, `prism.dll` and the `GreyHaccess` folder. MelonLoader can stay for other mods.
-- Earlier test builds also used `Tolk.dll`, `nvdaControllerClient64.dll` and a `ThirdParty\GreyHaccess` folder. GreyHaccess no longer needs them. Keep the two DLLs if another mod uses them.
+- To update, run the installer of the new version, update in the Accessibility Mod Manager, or extract the new ZIP by hand. Your game and saves aren't changed.
+- To remove GreyHaccess, delete `Mods\GreyHaccess.dll`, `prism.dll` and the `GreyHaccess` folder, or uninstall it in the manager. MelonLoader can stay for other mods.
+- Earlier test builds put a copy of `prism.dll` in `Mods`. The installer removes it and keeps a backup. If you install by hand, delete `Mods\prism.dll` yourself. Those builds also used `Tolk.dll`, `nvdaControllerClient64.dll` and a `ThirdParty\GreyHaccess` folder, which GreyHaccess no longer needs. Keep the two DLLs if another mod uses them.
 
 ## Start playing
 
@@ -263,7 +273,7 @@ The repository holds only the mod's own code. Building it needs:
 dotnet build .\GreyHaccess.csproj -c Release -p:DeployMod=false
 ```
 
-Without `-p:DeployMod=false`, the build also copies the mod and Prism into the game folder. The default game folder is the usual Steam location. Pass `"-p:GameDir=D:\SteamLibrary\steamapps\common\Grey Hack"` for another one. `scripts\Package-Release.ps1 -Version 1.3.0` builds the two release archives in `dist`.
+Without `-p:DeployMod=false`, the build also copies the mod and Prism into the game folder. The default game folder is the usual Steam location. Pass `"-p:GameDir=D:\SteamLibrary\steamapps\common\Grey Hack"` for another one. `scripts\Package-Release.ps1 -Version 1.3.1` builds the installer and the two release archives in `dist`. The installer also needs the .NET Framework 4.8 targeting pack.
 
 ## Licence and credits
 
