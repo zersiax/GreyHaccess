@@ -20,7 +20,7 @@ using System.Collections;
 // referencing game types too early.
 // ============================================================================
 
-[assembly: MelonInfo(typeof(GreyHaccess.Main), "GreyHaccess", "1.3.1", "Florian Beijers")]
+[assembly: MelonInfo(typeof(GreyHaccess.Main), "GreyHaccess", "1.3.2", "Florian Beijers")]
 [assembly: MelonGame("Loading Home", "Grey Hack")]
 
 namespace GreyHaccess
@@ -95,6 +95,7 @@ namespace GreyHaccess
                 else ScreenReader.Stop();
                 return;
             }
+            FormFieldHandler.Tick();
             if (ProcessHotkeys()) return;
             MonitorHandler.Tick();
             // Read new steps even while a menu or another window has the keyboard.
@@ -209,6 +210,9 @@ namespace GreyHaccess
         private static void AfterUIInput(EventSystem __state)
         {
             if (__state != null) __state.sendNavigationEvents = true;
+            // No handler claimed Tab, so the game moves focus itself. Read the field it lands on.
+            else if (Input.GetKeyDown(KeyCode.Tab) && EventSystem.current != null && EventSystem.current.sendNavigationEvents)
+                FormFieldHandler.NativeTab(EventSystem.current.currentSelectedGameObject);
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)

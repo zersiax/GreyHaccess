@@ -197,8 +197,13 @@ namespace GreyHaccess
                 else index = (index + (previous ? -1 : 1) + controls.Count) % controls.Count;
                 var control = controls[index];
                 control.Select();
-                if (control is TMP_InputField input) input.ActivateInputField();
-                ScreenReader.Say(Loc.Get("dialog_control", Label(window, control), index + 1, controls.Count));
+                string name = Label(window, control);
+                if (control is TMP_InputField input)
+                {
+                    input.ActivateInputField();
+                    name = PanelControls.Field(input, name);
+                }
+                ScreenReader.Say(Loc.Get("dialog_control", name, index + 1, controls.Count));
             }
             else if (index < 0) ReadQuestion(window);
             else if (controls[index] == window.yesButton) window.OnClickYes();
@@ -245,7 +250,7 @@ namespace GreyHaccess
                 {
                     picker.nombreArchivo.Select();
                     picker.nombreArchivo.ActivateInputField();
-                    ScreenReader.Say(Loc.Get("dialog_file_name", picker.nombreArchivo.text));
+                    ScreenReader.Say(PanelControls.Field(picker.nombreArchivo, Loc.Get("dialog_file_name")));
                 }
             }
             else if (Main.ControlHeld && Main.ShiftHeld && Input.GetKeyDown(KeyCode.N) && !Main.EditingText)

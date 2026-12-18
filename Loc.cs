@@ -692,7 +692,7 @@ namespace GreyHaccess
             _english["dialog_save"] = "{0}. F10 to edit the file name. Control Enter to save, Escape to cancel.";
             _english["dialog_open"] = "{0}. Choose a file. Control Enter to confirm, Escape to cancel.";
             _english["dialog_cancelled"] = "Cancelled";
-            _english["dialog_file_name"] = "File name, {0}";
+            _english["dialog_file_name"] = "File name";
             _english["dialog_file_list"] = "File list";
             _english["dialog_import_on"] = "Allow import on. Shift F10 to change.";
             _english["dialog_import_off"] = "Allow import off. Shift F10 to change.";
@@ -810,8 +810,8 @@ namespace GreyHaccess
             _english["browser_search_hint"] = "Type a query and press Enter to search. Up and Down to navigate results. Page Up and Page Down to change page. Alt+N new pages, Alt+P popular, Alt+L lucky.";
             _english["browser_bank_login_hint"] = "Enter account and password, then press Enter.";
             _english["browser_no_results"] = "No results";
-            _english["browser_search_input"] = "Search input";
-            _english["browser_address"] = "Address bar. {0}";
+            _english["browser_search_input"] = "Search";
+            _english["browser_address"] = "Address bar";
             _english["browser_address_unavailable"] = "Address bar unavailable";
             _english["browser_page_content"] = "{0}. {1}";
             _english["browser_web_no_elements"] = "No interactive elements on this page";
@@ -821,7 +821,7 @@ namespace GreyHaccess
             _english["browser_web_element"] = "Element";
             _english["browser_web_item"] = "{0}: {1}. {2} of {3}";
             _english["browser_web_activated"] = "Activated {0}";
-            _english["browser_web_input_focused"] = "Input focused. Type text.";
+            _english["browser_web_input_focused"] = "{0}. Type text.";
             _english["browser_filter_new"] = "Searching new pages";
             _english["browser_filter_popular"] = "Searching popular pages";
             _english["browser_filter_lucky"] = "Feeling lucky";
@@ -964,6 +964,8 @@ namespace GreyHaccess
             _english["map_saved_pc"] = "{0} at {1}, {2} of {3}";
             _english["map_pc_deleted"] = "Computer deleted";
             _english["map_pc_editing"] = "Editing. Tab between fields, apply to save.";
+            _english["map_pc_user"] = "User";
+            _english["map_pc_address"] = "Address";
 
             // ===== LAN CONFIGURATION AND COMPANY ADMIN =====
             _english["help_lan_config"] = "LAN Configuration. Tab and Shift Tab reach the network list, Connect, the network actions, the panels below the map and the network speed. After you connect, Up and Down read the devices, and Left and Right follow their connections. While configuration mode is on, Enter on a device lists the changes you can make: add a device, set its address, or remove it. Apply changes and Restore Payment take money, so they need a second Enter. F2 repeats. F5 reads the network details and the whole map.";

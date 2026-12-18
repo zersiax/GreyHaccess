@@ -8,7 +8,7 @@ Extract the Windows x64 ZIP from the release above. The default `PrismDir` is `%
 
 ```powershell
 dotnet build GreyHaccess.csproj -c Release -p:DeployMod=false "-p:PrismDir=D:\libraries\prism\0.17.3"
-pwsh -File .\scripts\Package-Release.ps1 -Version 1.3.1 -PrismDir D:\libraries\prism\0.17.3
+pwsh -File .\scripts\Package-Release.ps1 -Version 1.3.2 -PrismDir D:\libraries\prism\0.17.3
 ```
 
 The build checks the DLL hash before copying files. The archive SHA-256 is `9a44e81f2caa8f1bf804c182f39a7a415f8b82d6032f4fe686e145a3d09dbb2f`. The Windows x64 dynamic release DLL SHA-256 is `99a73cd24ac777ede4a5742e62cc3615ec7f5722862c0d9b5e4b3672dcf46cc4`.

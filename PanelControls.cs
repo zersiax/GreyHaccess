@@ -126,15 +126,22 @@ namespace GreyHaccess
             return Loc.Get("dialog_control", Clean(text), index + 1, Count(menu));
         }
 
+        /// <summary>
+        /// Names a text field the way a screen reader does on focus: label, role, then the contents or Blank.
+        /// Protected contents are never read, only whether the field is empty.
+        /// </summary>
+        internal static string Field(TMP_InputField field, string name)
+        {
+            string value = string.IsNullOrWhiteSpace(field.text) ? "" :
+                FormFieldHandler.Protected(field) ? Loc.Get("hidden_value") : Clean(field.text);
+            return Loc.Get(field.readOnly ? "panel_readonly" : "panel_input", name,
+                value.Length > 0 ? value : Loc.Get("panel_blank"));
+        }
+
         internal static string Describe(Selectable item, Func<Selectable, string> label = null)
         {
             string name = Name(item, label);
-            if (item is TMP_InputField field)
-            {
-                string value = FormFieldHandler.Protected(field) ? Loc.Get("hidden_value") : Clean(field.text);
-                return Loc.Get(field.readOnly ? "panel_readonly" : "panel_input", name,
-                    value.Length > 0 ? value : Loc.Get("panel_blank"));
-            }
+            if (item is TMP_InputField field) return Field(field, name);
             if (item is Toggle toggle)
                 return Loc.Get(toggle.isOn ? "settings_on" : "settings_off", Loc.Get("panel_toggle", name));
             if (IsMenu(item)) return Loc.Get("panel_dropdown", name, Option(item, Value(item)));

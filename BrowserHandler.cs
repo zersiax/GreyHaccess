@@ -581,7 +581,7 @@ namespace GreyHaccess
                 (address.isFocused || Main.EnterPressed) && !Input.GetKeyDown(KeyCode.Tab))
             {
                 // Leave native text editing and address submission to the field.
-                if (Input.GetKeyDown(KeyCode.F2)) ScreenReader.Say(Loc.Get("browser_address", ReadField(address)));
+                if (Input.GetKeyDown(KeyCode.F2)) ScreenReader.Say(PanelControls.Field(address, Loc.Get("browser_address")));
                 return;
             }
 
@@ -640,7 +640,7 @@ namespace GreyHaccess
             address.ActivateInputField();
             address.selectionStringAnchorPosition = 0;
             address.selectionStringFocusPosition = address.text.Length;
-            ScreenReader.Say(Loc.Get("browser_address", ReadField(address)));
+            ScreenReader.Say(PanelControls.Field(address, Loc.Get("browser_address")));
         }
 
         /// <summary>Processes Alt shortcuts before handing keys to the current panel.</summary>
@@ -771,7 +771,8 @@ namespace GreyHaccess
             {
                 _searchIndex = -1;
                 FocusSearchInput();
-                ScreenReader.Say(Loc.Get("browser_search_input"));
+                ScreenReader.Say(_browser.inputSearch != null ?
+                    PanelControls.Field(_browser.inputSearch, Loc.Get("browser_search_input")) : Loc.Get("browser_search_input"));
                 return;
             }
 
@@ -1166,7 +1167,7 @@ namespace GreyHaccess
                     && inputEl.Type != PowerUI.InputType.Button)
                 {
                     element.focus();
-                    ScreenReader.Say(Loc.Get("browser_web_input_focused"));
+                    ScreenReader.Say(Loc.Get("browser_web_input_focused", WebInput(inputEl)));
                     return;
                 }
 
@@ -1298,6 +1299,20 @@ namespace GreyHaccess
             if (field == null || string.IsNullOrEmpty(field.text)) return "";
             return FormFieldHandler.Protected(field) ? Loc.Get("hidden_value") :
                 ScreenReader.MaskHiddenValues(field.text.CensorAddress());
+        }
+
+        /// <summary>
+        /// Names a web page input as PanelControls.Field names a game field. Passwords are never read.
+        /// </summary>
+        private static string WebInput(PowerUI.HtmlInputElement input)
+        {
+            string name = PanelControls.Clean(input.placeholder);
+            if (name.Length == 0) name = PanelControls.Words(input.name ?? "");
+            if (name.Length == 0) name = Loc.Get("browser_web_input");
+            string value = string.IsNullOrWhiteSpace(input.Value) ? "" :
+                string.Equals(input.type, "password", StringComparison.OrdinalIgnoreCase) ? Loc.Get("hidden_value") :
+                PanelControls.Clean(input.Value);
+            return Loc.Get("panel_input", name, value.Length > 0 ? value : Loc.Get("panel_blank"));
         }
 
         #endregion

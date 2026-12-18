@@ -72,11 +72,15 @@ namespace GreyHaccess
                     return;
                 }
                 if (tab || selected != _lastSelection || Input.GetKeyDown(KeyCode.F2))
-                    ScreenReader.Say(Loc.Get("dialog_control", Label(index), index + 1, _controls.Length));
+                    ScreenReader.Say(Loc.Get("dialog_control", Describe(index), index + 1, _controls.Length));
             }
             else if (Input.GetKeyDown(KeyCode.F2)) ScreenReader.Say(Loc.Get("install_welcome"));
             _lastSelection = selected;
         }
+
+        // The password fields are protected by FormFieldHandler.Protected.
+        private static string Describe(int index) =>
+            _controls[index] is TMP_InputField field ? PanelControls.Field(field, Label(index)) : Label(index);
 
         private static string Label(int index)
         {

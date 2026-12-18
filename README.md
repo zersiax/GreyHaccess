@@ -2,7 +2,7 @@
 
 GreyHaccess is a free screen reader accessibility mod for [Grey Hack](https://store.steampowered.com/app/605230/Grey_Hack/), the hacking simulator by Loading Home. It reads the game's desktop, windows and terminal through your screen reader and braille display, and adds keyboard controls for everything that otherwise needs the mouse. Speech is in English.
 
-Version 1.3.1 is a beta. It was checked against Grey Hack Steam build 27336674 on 64-bit Windows. So far it has been played live through the early tutorial. The rest has passed automated checks inside the game, but not yet live play. Please [report anything that doesn't work](#reporting-problems).
+Version 1.3.2 is a beta. It was checked against Grey Hack Steam build 27336674 on 64-bit Windows. So far it has been played live through the early tutorial. The rest has passed automated checks inside the game, but not yet live play. Please [report anything that doesn't work](#reporting-problems).
 
 ## What it covers
 
@@ -26,7 +26,7 @@ Version 1.3.1 is a beta. It was checked against Grey Hack Steam build 27336674 o
 ## Install with the installer
 
 1. Close Grey Hack.
-2. Download `GreyHaccess-v1.3.1.zip` from the [latest release](https://github.com/zersiax/GreyHaccess/releases/latest), open it and run `GreyHaccess-Installer.exe`. The same page also has `GreyHaccess-Installer.exe` on its own, which works without the ZIP. The installer isn't signed, so Windows SmartScreen may say it protected your PC. Choose More info, then Run anyway.
+2. Download `GreyHaccess-v1.3.2.zip` from the [latest release](https://github.com/zersiax/GreyHaccess/releases/latest), open it and run `GreyHaccess-Installer.exe`. The same page also has `GreyHaccess-Installer.exe` on its own, which works without the ZIP. The installer isn't signed, so Windows SmartScreen may say it protected your PC. Choose More info, then Run anyway.
 3. The installer finds Grey Hack in your Steam libraries and puts the cursor on Install or update. If it doesn't find the game, type the folder that contains `Grey Hack.exe` in the Game folder field, or choose Browse.
 4. Press Enter to install. If MelonLoader 0.7.3 or newer is missing, the installer downloads it from its official GitHub release and checks it first. It then installs GreyHaccess and Prism. The status field announces each step and the result, and a message confirms when it's done.
 5. Start your screen reader, then start Grey Hack. Listen for “GreyHaccess loaded. F1 for help.” The first start with MelonLoader takes a little longer.
@@ -41,7 +41,7 @@ The [Accessibility Mod Manager](https://github.com/RealAmethyst/AccessibilityMod
 
 1. Close Grey Hack and open its folder. In the Steam library, open the context menu on Grey Hack, choose Manage, then Browse local files.
 2. If MelonLoader isn't installed yet, download [MelonLoader.x64.zip, version 0.7.3](https://github.com/LavaGang/MelonLoader/releases/download/v0.7.3/MelonLoader.x64.zip) and extract it into that folder. `version.dll` and the `MelonLoader` folder then sit next to `Grey Hack.exe`.
-3. Extract the whole `GreyHaccess-v1.3.1.zip` into the same folder and allow it to replace older files. You don't need `GreyHaccess-Installer.exe` for this, and you can delete it from the game folder.
+3. Extract the whole `GreyHaccess-v1.3.2.zip` into the same folder and allow it to replace older files. You don't need `GreyHaccess-Installer.exe` for this, and you can delete it from the game folder.
 4. Check that `prism.dll` is next to `Grey Hack.exe`, that `GreyHaccess.dll` is in `Mods`, and that the `GreyHaccess` folder holds this manual, the licence and Prism's notices.
 5. Start your screen reader, then start Grey Hack. Listen for “GreyHaccess loaded. F1 for help.” Ctrl+F11 says which output Prism chose.
 
@@ -67,6 +67,7 @@ The [Accessibility Mod Manager](https://github.com/RealAmethyst/AccessibilityMod
 - F3 goes to the next task and F4 to the previous one. They wrap and can restore minimized windows. The announcement includes the task's position.
 - A program started from a terminal that is connected to another computer works on that computer. Its title includes the address and computer name. While such a window is open, the mod says “this computer” for your own File Explorer and Terminal windows. File Explorer also gives its folder.
 - Hold Left Ctrl and press Tab to use the game's task switcher. Release Ctrl to switch or press Escape to cancel.
+- When a text field gets focus, its label, “edit” and its contents are read, or “Blank” if it is empty. Passwords are read as “Hidden”. So are addresses and accounts while the game's streaming mode hides them. This also applies when the game's own Tab moves to a field.
 - Ctrl+W requests that the focused window close. If the app asks about unsaved changes, choose a response in the prompt.
 - F7 opens the Main Menu with Programs first. This is the menu the tutorial asks you to open. Use Up, Down, Home or End. Enter or Right on Programs opens its submenu. Enter chooses an item. Left or Escape leaves Programs. Escape at the top level closes the menu.
 - Ctrl+F8 reads past notifications, newest first. Ctrl+Shift+F8 moves forward again.
@@ -273,7 +274,7 @@ The repository holds only the mod's own code. Building it needs:
 dotnet build .\GreyHaccess.csproj -c Release -p:DeployMod=false
 ```
 
-Without `-p:DeployMod=false`, the build also copies the mod and Prism into the game folder. The default game folder is the usual Steam location. Pass `"-p:GameDir=D:\SteamLibrary\steamapps\common\Grey Hack"` for another one. `scripts\Package-Release.ps1 -Version 1.3.1` builds the installer and the two release archives in `dist`. The installer also needs the .NET Framework 4.8 targeting pack.
+Without `-p:DeployMod=false`, the build also copies the mod and Prism into the game folder. The default game folder is the usual Steam location. Pass `"-p:GameDir=D:\SteamLibrary\steamapps\common\Grey Hack"` for another one. `scripts\Package-Release.ps1 -Version 1.3.2` builds the installer and the two release archives in `dist`. The installer also needs the .NET Framework 4.8 targeting pack.
 
 ## Licence and credits
 

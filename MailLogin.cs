@@ -38,15 +38,10 @@ namespace GreyHaccess
             return Loc.Get("mail_login_submit");
         }
 
-        private static string LoginLabel(Selectable item, int index, int count, bool readValue)
+        // FormFieldHandler.Protected covers the password, and the account while email streaming is on.
+        private static string LoginLabel(Selectable item, int index, int count)
         {
-            string label = LoginName(item);
-            if (readValue && item is TMP_InputField input && !string.IsNullOrEmpty(input.text))
-            {
-                bool hidden = input == _mailWindow.passwordLogin || input.inputType == TMP_InputField.InputType.Password ||
-                    Util.OS.IsStreamingMode(Util.OS.StreamingMode.EMAIL);
-                label = Loc.Get("mail_field_value", label, hidden ? Loc.Get("hidden_value") : MailText(input.text));
-            }
+            string label = item is TMP_InputField input ? PanelControls.Field(input, LoginName(item)) : LoginName(item);
             return Loc.Get("dialog_control", label, index + 1, count);
         }
 
@@ -110,7 +105,7 @@ namespace GreyHaccess
 
             if (opening || LoginKey) WindowControls.Select(controls[index]);
             _loginSelection = controls[index].gameObject;
-            string label = LoginLabel(controls[index], index, controls.Count, repeat);
+            string label = LoginLabel(controls[index], index, controls.Count);
             ScreenReader.SayPlain(opening ? Loc.Get("mail_login_intro") + " " + label : label);
         }
     }

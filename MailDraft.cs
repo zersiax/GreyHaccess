@@ -373,7 +373,7 @@ namespace GreyHaccess
             if (opening || Input.GetKeyDown(KeyCode.Tab))
             {
                 WindowControls.Select(field);
-                ScreenReader.Say(Loc.Get("mail_blank_intro", name));
+                ScreenReader.Say(Loc.Get("mail_blank_intro", PanelControls.Field(field, name)));
             }
             else if (Input.GetKeyDown(KeyCode.F2))
             {

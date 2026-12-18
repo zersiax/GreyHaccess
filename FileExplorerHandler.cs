@@ -356,7 +356,7 @@ namespace GreyHaccess
 
             if (index >= 0) state += ". " + Describe(icons[index], index, icons.Count);
             if (finder is DialogoFinder dialog && DialogHandler.CanName(dialog))
-                state += ". " + Loc.Get("dialog_file_name", dialog.nombreArchivo.text);
+                state += ". " + PanelControls.Field(dialog.nombreArchivo, Loc.Get("dialog_file_name"));
             ScreenReader.Say(state, !queued);
         }
 

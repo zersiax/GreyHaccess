@@ -165,6 +165,49 @@ namespace GreyHaccess
             return Loc.Get(cut ? "field_pasted_cut" : "field_pasted", Describe(text.Substring(start, added)));
         }
 
+        // StandaloneInputModuleWithTab selects the next control a frame after Tab, from a coroutine.
+        private const int NativeTabFrames = 5;
+        private static GameObject _tabFrom;
+        private static int _tabFrame = -1;
+
+        /// <summary>Notes that the game's own Tab handling ran this frame, because no handler claimed the key.</summary>
+        internal static void NativeTab(GameObject from)
+        {
+            _tabFrom = from;
+            _tabFrame = Time.frameCount;
+        }
+
+        /// <summary>Reads a text field that the game's own Tab moved to, with its contents, as a screen reader would.</summary>
+        internal static void Tick()
+        {
+            if (_tabFrame < 0) return;
+            if (Time.frameCount - _tabFrame > NativeTabFrames)
+            {
+                _tabFrame = -1;
+                return;
+            }
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            if (selected == null || selected == _tabFrom) return;
+            _tabFrame = -1;
+            if (!selected.TryGetComponent<TMP_InputField>(out var field) || !WindowControls.Available(field) ||
+                Main.OverlayActive || DesktopHandler.SwitcherOpen) return;
+            var owner = DesktopHandler.Owner(field);
+            if (owner != null && !owner.IsFocused()) return;
+            DebugLogger.Log(LogCategory.State, "FormField", "Native Tab reached " + field.name);
+            ScreenReader.Say(PanelControls.Describe(field, KnownLabel));
+        }
+
+        // Fields the game's own Tab reaches whose placeholder or object name is not a good label.
+        private static string KnownLabel(UnityEngine.UI.Selectable item)
+        {
+            var saved = item.GetComponentInParent<ItemSavedPc>();
+            if (saved == null) return null;
+            if (item == saved.user) return Loc.Get("map_pc_user");
+            if (item == saved.password) return Loc.Get("install_password");
+            if (item == saved.ipAddress) return Loc.Get("map_pc_address");
+            return null;
+        }
+
         internal static bool ReadCurrent()
         {
             var field = EventSystem.current?.currentSelectedGameObject?.GetComponent<TMP_InputField>();
