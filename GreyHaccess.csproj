@@ -1,0 +1,119 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Runtime Type: net35 → net472 (NOT netstandard2.0!) -->
+    <TargetFramework>net472</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+
+    <AssemblyName>GreyHaccess</AssemblyName>
+    <Version>1.3.0</Version>
+    <RootNamespace>GreyHaccess</RootNamespace>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Grey Hack</GameDir>
+    <ManagedDir>$(GameDir)\Grey Hack_Data\Managed</ManagedDir>
+    <DeployMod Condition="'$(DeployMod)' == ''">true</DeployMod>
+    <!-- Root of the official Windows x64 archive, including NOTICE and LICENSES. -->
+    <PrismDir Condition="'$(PrismDir)' == ''">$(USERPROFILE)\.local\share\tools\prism\0.17.3</PrismDir>
+    <PrismDll>$(PrismDir)\dynamic\release\bin\prism.dll</PrismDll>
+    <PrismSha256>99A73CD24AC777EDE4A5742E62CC3615EC7F5722862C0D9B5E4B3672DCF46CC4</PrismSha256>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PrismFiles Include="$(PrismDll)" InstallPath="prism.dll" />
+    <PrismFiles Include="$(PrismDir)\NOTICE;docs\Prism.md" InstallPath="GreyHaccess\Prism\%(Filename)%(Extension)" />
+    <PrismFiles Include="$(PrismDir)\LICENSES\**\*" InstallPath="GreyHaccess\Prism\LICENSES\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Keep game code, templates and local tests out of the mod build -->
+  <ItemGroup>
+    <Compile Remove="decompiled\**" />
+    <Compile Remove="templates\**" />
+    <Compile Remove="tests\**" />
+  </ItemGroup>
+
+  <!-- MelonLoader References -->
+  <ItemGroup>
+    <Reference Include="MelonLoader">
+      <HintPath>$(GameDir)\MelonLoader\net35\MelonLoader.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(GameDir)\MelonLoader\net35\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Unity References -->
+  <ItemGroup>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedDir)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(ManagedDir)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(ManagedDir)\UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(ManagedDir)\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>$(ManagedDir)\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>$(ManagedDir)\Unity.TextMeshPro.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Game Assembly -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="OSA">
+      <HintPath>$(ManagedDir)\OSA.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Paroxe.PDFRenderer">
+      <HintPath>$(ManagedDir)\Paroxe.PDFRenderer.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(ManagedDir)\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="StagePrism" AfterTargets="Build">
+    <Error Condition="!Exists('$(PrismDll)') or !Exists('$(PrismDir)\LICENSES\prism\mpl-2.0.txt')"
+           Text="Set PrismDir to the extracted Prism 0.17.3 Windows x64 release. See docs\Prism.md." />
+    <GetFileHash Files="$(PrismDll)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="PrismFileHash" />
+    </GetFileHash>
+    <Error Condition="'$(PrismFileHash)' != '$(PrismSha256)'" Text="Expected the official Prism 0.17.3 x64 release DLL. Check PrismDir." />
+    <Copy SourceFiles="@(PrismFiles)" DestinationFiles="@(PrismFiles->'$(TargetDir)%(InstallPath)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyToMods" AfterTargets="Build" DependsOnTargets="StagePrism" Condition="'$(DeployMod)' == 'true'">
+    <Copy SourceFiles="@(PrismFiles)" DestinationFiles="@(PrismFiles->'$(GameDir)\%(InstallPath)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\Mods\" />
+    <Message Text="Copied $(TargetFileName) and Prism to $(GameDir)" Importance="High" />
+  </Target>
+
+</Project>
