@@ -634,8 +634,9 @@ namespace GreyHaccess
         }
 
         /// <summary>
-        /// Control with the arrows reviews the chosen note by line and word, and Control Shift C copies
-        /// the line or word, as in other reviews. Returns false for other keys, such as Control L.
+        /// Control with the arrows reviews the chosen note by line and word, Control Shift with Left and Right
+        /// by character, and Control Shift C copies the line or word, as in other reviews. Returns false for
+        /// other keys, such as Control L.
         /// </summary>
         private static bool ReviewCameraNote()
         {
@@ -679,12 +680,15 @@ namespace GreyHaccess
             string result;
             if (up || down)
             {
+                if (fresh) _camReview.GoToLine(0);
                 result = fresh ? _camReview.GetCurrentLineText() : up ? _camReview.LineUp() : _camReview.LineDown();
                 if (result == null) result = Loc.Get(up ? "cam_review_top" : "cam_review_bottom");
             }
             else
             {
-                result = left ? _camReview.WordLeft() : _camReview.WordRight();
+                // With Shift, move by character.
+                result = Main.ShiftHeld ? left ? _camReview.CharacterLeft() : _camReview.CharacterRight() :
+                    left ? _camReview.WordLeft() : _camReview.WordRight();
                 if (result == null) result = Loc.Get(left ? "cam_review_line_start" : "cam_review_line_end");
             }
             ScreenReader.Say(result.Length == 0 ? Loc.Get("cam_review_blank") : result);

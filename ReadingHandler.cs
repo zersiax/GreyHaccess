@@ -53,7 +53,8 @@ namespace GreyHaccess
             bool horizontal = Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.RightArrow);
             bool read = !Main.ControlHeld && (Input.GetKeyDown(KeyCode.F2) || Input.GetKeyDown(KeyCode.F5));
             bool copy = Main.ControlHeld && Main.ShiftHeld && Input.GetKeyDown(KeyCode.C);
-            if (Main.ShiftHeld && !copy) return null;
+            // Control Shift with Left or Right moves by character.
+            if (Main.ShiftHeld && !copy && !(Main.ControlHeld && horizontal)) return null;
             bool pdfKey = line || read || copy || (Main.ControlHeld && (horizontal || Input.GetKeyDown(KeyCode.O)));
             bool newsKey = Main.ControlHeld ? Input.GetKeyDown(KeyCode.R) : line || horizontal || read || Main.EnterPressed;
             if ((!pdfKey && !newsKey) || Main.EditingText) return null;
@@ -152,7 +153,8 @@ namespace GreyHaccess
             bool left = Input.GetKeyDown(KeyCode.LeftArrow);
             if (left || Input.GetKeyDown(KeyCode.RightArrow))
             {
-                string word = left ? review.WordLeft() : review.WordRight();
+                string word = Main.ShiftHeld ? left ? review.CharacterLeft() : review.CharacterRight() :
+                    left ? review.WordLeft() : review.WordRight();
                 if (word == null) word = Loc.Get(left ? "terminal_beginning_of_line" : "terminal_end_of_line");
                 ScreenReader.Say(word.Length == 0 ? Loc.Get("terminal_empty_line") : word);
                 return;
@@ -161,6 +163,7 @@ namespace GreyHaccess
             else if (Input.GetKeyDown(KeyCode.End)) review.GoToLine(review.LineCount - 1);
             else if (Input.GetKeyDown(KeyCode.UpArrow)) review.LineUp();
             else if (Input.GetKeyDown(KeyCode.DownArrow)) review.LineDown();
+            else if (Input.GetKeyDown(KeyCode.F2)) SpellHandler.Offer(review.CopyText());
             ScreenReader.Say(CurrentLine(review));
         }
 

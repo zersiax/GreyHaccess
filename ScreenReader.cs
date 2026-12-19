@@ -190,6 +190,46 @@ namespace GreyHaccess
         /// <summary>Request that the backend queue this message after current speech.</summary>
         public static void SayQueued(string text) => Say(text, false);
 
+        /// <summary>
+        /// Spells text: each piece is its own utterance, as when a screen reader spells, so
+        /// single letters are read as letters. Braille shows the whole text once. A device
+        /// without separate speech and braille gets the pieces as one message.
+        /// </summary>
+        internal static void Spell(System.Collections.Generic.IList<string> pieces, string whole)
+        {
+            if (pieces == null || pieces.Count == 0) return;
+            string joined = string.Join(" ", pieces);
+            DebugLogger.LogScreenReader(joined);
+            lock (Gate)
+            {
+                try
+                {
+                    if (EnsureBackend() && (_features & Features.Speak) != 0)
+                    {
+                        Result result = PrismNative.prism_backend_speak(_backend, PrismNative.Encode(pieces[0]), true);
+                        if (Disconnected(result) && SelectBackend() && (_features & Features.Speak) != 0)
+                            result = PrismNative.prism_backend_speak(_backend, PrismNative.Encode(pieces[0]), true);
+                        if (result == Result.Ok)
+                        {
+                            for (int i = 1; i < pieces.Count && result == Result.Ok; i++)
+                                result = PrismNative.prism_backend_speak(_backend, PrismNative.Encode(pieces[i]), false);
+                            if ((_features & Features.Braille) != 0)
+                                PrismNative.prism_backend_braille(_backend, PrismNative.Encode(whole));
+                            if (result == Result.Ok) return;
+                            MelonLogger.Warning($"Prism stopped spelling on {BackendName} ({result}).");
+                            return;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    NativeFailure(ex);
+                    return;
+                }
+            }
+            SayPlain(joined, true, false);
+        }
+
         /// <summary>Silence the active reader without starting a new device.</summary>
         public static void Stop()
         {

@@ -165,6 +165,7 @@ namespace GreyHaccess
                 }
                 else
                 {
+                    if (key == KeyCode.F2) SpellHandler.Offer(selection ? Selection(adapter, rows, line, column) : text);
                     value = string.IsNullOrWhiteSpace(text) ? Loc.Get("terminal_empty_line") : text;
                     if (key == KeyCode.F2 || key == KeyCode.Home || key == KeyCode.End ||
                         key == KeyCode.Return || key == KeyCode.KeypadEnter)
@@ -187,10 +188,7 @@ namespace GreyHaccess
         {
             if (text.Length == 0) return Loc.Get("terminal_empty_line");
             if (column == text.Length) return Loc.Get("editor_line_end");
-            if (text[column] == ' ') return Loc.Get("editor_space");
-            if (text[column] == '\t') return Loc.Get("editor_tab");
-            if (column > 0 && char.IsSurrogatePair(text, column - 1)) column--;
-            return System.Globalization.StringInfo.GetNextTextElement(text, column);
+            return Spelling.CharacterAt(text, column);
         }
 
         private static string FromLine(SimpleDataHelper<NotepadListItemModel> rows, int line)

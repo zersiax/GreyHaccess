@@ -18,16 +18,6 @@ namespace GreyHaccess
     {
         #region Enums
 
-        /// <summary>
-        /// Tracks the last navigation type for determining what to copy.
-        /// </summary>
-        private enum NavMode
-        {
-            None,
-            Line,
-            Word
-        }
-
         #endregion
 
         #region Fields
@@ -42,8 +32,8 @@ namespace GreyHaccess
         // Review mode state
         private static bool _isReviewMode;
         private static int _reviewLineIndex;
-        private static int _reviewWordIndex;
-        private static NavMode _lastNavMode = NavMode.None;
+        // Word or character within the review line. Also decides what to copy and spell.
+        private static readonly ReviewCursor _cursor = new ReviewCursor();
         private static Terminal _reviewTerminal;
 
         // Progress throttle for PrintLinea subLastLine updates
@@ -216,13 +206,12 @@ namespace GreyHaccess
                 var data = GetBufferData(_reviewTerminal);
                 if (data == null || data.Count == 0) { ExitReviewMode(); return; }
                 _reviewLineIndex = Input.GetKeyDown(KeyCode.Home) ? 0 : data.Count - 1;
-                _reviewWordIndex = 0;
-                _lastNavMode = NavMode.Line;
+                _cursor.Reset(ReviewCursor.Unit.Line);
                 ReadBuffer(false);
                 return;
             }
 
-            // Ctrl+Arrow navigation
+            // Ctrl+Arrow navigation. With Shift, Left and Right move by character.
             if (Input.GetKeyDown(KeyCode.UpArrow))
             {
                 HandleReviewUp();
@@ -233,11 +222,11 @@ namespace GreyHaccess
             }
             else if (Input.GetKeyDown(KeyCode.LeftArrow))
             {
-                HandleReviewWordLeft();
+                HandleReviewWithinLine(true, shift);
             }
             else if (Input.GetKeyDown(KeyCode.RightArrow))
             {
-                HandleReviewWordRight();
+                HandleReviewWithinLine(false, shift);
             }
         }
 
@@ -433,7 +422,7 @@ namespace GreyHaccess
                 else if (charIndex < minPos)
                     ScreenReader.Say(Loc.Get("terminal_input_start"));
                 else
-                    ScreenReader.SayPlain(line[caret] == ' ' ? Loc.Get("editor_space") : line[caret].ToString());
+                    ScreenReader.SayPlain(Spelling.CharacterAt(line, caret));
             }
             catch (Exception ex)
             {
@@ -489,10 +478,10 @@ namespace GreyHaccess
                 _isReviewMode = true;
                 _reviewTerminal = terminal;
                 _reviewLineIndex = data.Count - 1;
-                _reviewWordIndex = 0;
-                _lastNavMode = NavMode.Line;
+                _cursor.Reset(ReviewCursor.Unit.Line);
 
                 string line = GetCleanLine(data, _reviewLineIndex);
+                SpellHandler.Offer(line);
                 DebugLogger.Log(LogCategory.Handler, "Terminal", $"Review mode entered at line {_reviewLineIndex}");
                 ScreenReader.Say(Loc.Get("terminal_review_mode"));
                 ScreenReader.Say(line.Length == 0 ? Loc.Get("terminal_empty_line") : line, false);
@@ -502,15 +491,16 @@ namespace GreyHaccess
             // Already in review mode — move up
             if (_reviewLineIndex <= 0)
             {
+                SpellHandler.Offer(_cursor.Current(GetCleanLine(data, _reviewLineIndex)));
                 ScreenReader.Say(Loc.Get("terminal_top_of_buffer"));
                 return;
             }
 
             _reviewLineIndex--;
-            _reviewWordIndex = 0;
-            _lastNavMode = NavMode.Line;
+            _cursor.Reset(ReviewCursor.Unit.Line);
 
             string currentLine = GetCleanLine(data, _reviewLineIndex);
+            SpellHandler.Offer(currentLine);
             DebugLogger.Log(LogCategory.Handler, "Terminal", $"Review line {_reviewLineIndex}: {currentLine}");
             ScreenReader.Say(currentLine.Length == 0 ? Loc.Get("terminal_empty_line") : currentLine);
         }
@@ -537,18 +527,19 @@ namespace GreyHaccess
             }
 
             _reviewLineIndex++;
-            _reviewWordIndex = 0;
-            _lastNavMode = NavMode.Line;
+            _cursor.Reset(ReviewCursor.Unit.Line);
 
             string currentLine = GetCleanLine(data, _reviewLineIndex);
+            SpellHandler.Offer(currentLine);
             DebugLogger.Log(LogCategory.Handler, "Terminal", $"Review line {_reviewLineIndex}: {currentLine}");
             ScreenReader.Say(currentLine.Length == 0 ? Loc.Get("terminal_empty_line") : currentLine);
         }
 
         /// <summary>
-        /// Handles Ctrl+Left: move to previous word within current line.
+        /// Handles Ctrl+Left and Ctrl+Right (words) and Ctrl+Shift+Left and Ctrl+Shift+Right
+        /// (characters) within the review line.
         /// </summary>
-        private static void HandleReviewWordLeft()
+        private static void HandleReviewWithinLine(bool left, bool character)
         {
             if (!_isReviewMode) return;
 
@@ -556,67 +547,13 @@ namespace GreyHaccess
             if (data == null || data.Count == 0) return;
 
             string line = GetCleanLine(data, _reviewLineIndex);
-            string[] words = GetWords(line);
-
-            if (words.Length == 0)
-            {
-                ScreenReader.Say(Loc.Get("terminal_empty_line"));
-                return;
-            }
-
-            if (_lastNavMode != NavMode.Word)
-            {
-                _reviewWordIndex = words.Length - 1;
-                _lastNavMode = NavMode.Word;
-                ScreenReader.Say(words[_reviewWordIndex]);
-                return;
-            }
-
-            if (_reviewWordIndex <= 0)
-            {
-                ScreenReader.Say(Loc.Get("terminal_beginning_of_line"));
-                return;
-            }
-
-            _reviewWordIndex--;
-            ScreenReader.Say(words[_reviewWordIndex]);
-        }
-
-        /// <summary>
-        /// Handles Ctrl+Right: move to next word within current line.
-        /// </summary>
-        private static void HandleReviewWordRight()
-        {
-            if (!_isReviewMode) return;
-
-            var data = GetBufferData(_reviewTerminal);
-            if (data == null || data.Count == 0) return;
-
-            string line = GetCleanLine(data, _reviewLineIndex);
-            string[] words = GetWords(line);
-
-            if (words.Length == 0)
-            {
-                ScreenReader.Say(Loc.Get("terminal_empty_line"));
-                return;
-            }
-
-            if (_lastNavMode != NavMode.Word)
-            {
-                _reviewWordIndex = 0;
-                _lastNavMode = NavMode.Word;
-                ScreenReader.Say(words[_reviewWordIndex]);
-                return;
-            }
-
-            if (_reviewWordIndex >= words.Length - 1)
-            {
-                ScreenReader.Say(Loc.Get("terminal_end_of_line"));
-                return;
-            }
-
-            _reviewWordIndex++;
-            ScreenReader.Say(words[_reviewWordIndex]);
+            string result = character ? left ? _cursor.CharacterLeft(line) : _cursor.CharacterRight(line) :
+                left ? _cursor.WordLeft(line) : _cursor.WordRight(line);
+            SpellHandler.Offer(_cursor.Current(line));
+            if (result == null)
+                ScreenReader.Say(Loc.Get(left ? "terminal_beginning_of_line" : "terminal_end_of_line"));
+            else
+                ScreenReader.Say(result.Length == 0 ? Loc.Get("terminal_empty_line") : result);
         }
 
         #endregion
@@ -624,7 +561,7 @@ namespace GreyHaccess
         #region Copy
 
         /// <summary>
-        /// Handles Ctrl+Shift+C: copies current review line or word to clipboard.
+        /// Handles Ctrl+Shift+C: copies the current review word, or the line.
         /// </summary>
         private static void HandleCopy()
         {
@@ -632,34 +569,11 @@ namespace GreyHaccess
                 return;
 
             var data = GetBufferData(_reviewTerminal);
-            if (data == null || data.Count == 0)
+            string textToCopy = data == null || data.Count == 0 ? null : _cursor.Current(GetCleanLine(data, _reviewLineIndex));
+            if (textToCopy == null)
             {
                 ScreenReader.Say(Loc.Get("terminal_nothing_to_copy"));
                 return;
-            }
-
-            string line = GetCleanLine(data, _reviewLineIndex);
-            string textToCopy;
-
-            if (_lastNavMode == NavMode.Word)
-            {
-                string[] words = GetWords(line);
-                if (words.Length == 0 || _reviewWordIndex < 0 || _reviewWordIndex >= words.Length)
-                {
-                    ScreenReader.Say(Loc.Get("terminal_nothing_to_copy"));
-                    return;
-                }
-                textToCopy = words[_reviewWordIndex];
-            }
-            else
-            {
-                // Line mode or no navigation yet — copy full line
-                if (string.IsNullOrEmpty(line))
-                {
-                    ScreenReader.Say(Loc.Get("terminal_nothing_to_copy"));
-                    return;
-                }
-                textToCopy = line;
             }
 
             GUIUtility.systemCopyBuffer = textToCopy;
@@ -681,8 +595,7 @@ namespace GreyHaccess
             _isReviewMode = false;
             _reviewTerminal = null;
             _reviewLineIndex = 0;
-            _reviewWordIndex = 0;
-            _lastNavMode = NavMode.None;
+            _cursor.Reset(ReviewCursor.Unit.None);
 
             DebugLogger.Log(LogCategory.Handler, "Terminal", "Review mode exited");
             if (announce) ScreenReader.Say(Loc.Get("terminal_review_exit"));
@@ -756,8 +669,32 @@ namespace GreyHaccess
                 if (text.Length != 0) lines.Add(text);
             }
             string message = lines.Count == 0 ? Loc.Get("terminal_empty_line") : string.Join("\n", lines);
-            if (!multiple) message = Loc.Get("terminal_line", index + 1, data.Count, message);
+            if (!multiple)
+            {
+                message = Loc.Get("terminal_line", index + 1, data.Count, message);
+                SpellHandler.Offer(reviewing ? _cursor.Current(GetCleanLine(data, index)) : CommandText(terminal, data));
+            }
             ScreenReader.SayPlain(message);
+        }
+
+        // What the player has typed after the prompt, or the whole last line while a command runs.
+        private static string CommandText(Terminal terminal, SimpleDataHelper<TerminalListItemModel> data)
+        {
+            var item = data[data.Count - 1];
+            if (Hidden(item)) return null;
+            string raw = item.line ?? string.Empty;
+            try
+            {
+                // TerminalListAdapter.ProcesaLinea submits the text after minPosCursor.
+                var adapter = GetListAdapter(terminal);
+                int min = adapter == null || _minPosCursorField == null ? 0 : (int)_minPosCursorField.GetValue(adapter);
+                if (min > 0) raw = raw.Length > min ? raw.Substring(min + 1) : string.Empty;
+            }
+            catch (Exception ex)
+            {
+                DebugLogger.Log(LogCategory.Handler, "Terminal", $"Cannot find the command start: {ex.Message}");
+            }
+            return StripTags(raw);
         }
 
         /// <summary>
@@ -780,17 +717,6 @@ namespace GreyHaccess
         /// Strips TMP rich text tags from a string.
         /// </summary>
         private static string StripTags(string input) => ScreenReader.PlainText(input);
-
-        /// <summary>
-        /// Splits a line into words, filtering out empty entries.
-        /// </summary>
-        private static string[] GetWords(string line)
-        {
-            if (string.IsNullOrEmpty(line))
-                return Array.Empty<string>();
-
-            return line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-        }
 
         #endregion
     }

@@ -3,34 +3,19 @@ using System;
 namespace GreyHaccess
 {
     /// <summary>
-    /// Reusable line-by-line and word-by-word text review helper.
-    /// Strips HTML/TMP tags, splits into lines and words, provides navigation.
+    /// Reusable line, word and character review helper.
+    /// Strips HTML/TMP tags, splits into lines, and keeps a <see cref="ReviewCursor"/> within the current line.
     /// Returns raw strings — caller handles ScreenReader.Say and DebugLogger.
+    /// Every move offers the current word or line to <see cref="SpellHandler"/>, so F2 pressed twice spells it.
     /// </summary>
     public class TextReviewHelper
     {
-        #region Enums
-
-        /// <summary>
-        /// Tracks the last navigation type for determining what to copy.
-        /// </summary>
-        public enum NavMode
-        {
-            None,
-            Line,
-            Word
-        }
-
-        #endregion
-
         #region Fields
 
         private string[] _lines = Array.Empty<string>();
         private int _lineIndex;
-        private int _wordIndex;
-        private NavMode _lastNavMode = NavMode.None;
+        private readonly ReviewCursor _cursor = new ReviewCursor();
         private bool _isActive;
-
 
         #endregion
 
@@ -44,9 +29,6 @@ namespace GreyHaccess
 
         /// <summary>Total number of lines.</summary>
         public int LineCount => _lines.Length;
-
-        /// <summary>Last navigation mode used.</summary>
-        public NavMode LastNavigation => _lastNavMode;
 
         #endregion
 
@@ -67,8 +49,7 @@ namespace GreyHaccess
             string cleaned = ScreenReader.PlainText(text);
             _lines = cleaned.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.None);
             _lineIndex = 0;
-            _wordIndex = 0;
-            _lastNavMode = NavMode.None;
+            _cursor.Reset(ReviewCursor.Unit.None);
             _isActive = _lines.Length > 0;
         }
 
@@ -76,117 +57,57 @@ namespace GreyHaccess
         /// Moves up one line. Returns the line text,
         /// or null if already at the top (caller should announce boundary).
         /// </summary>
-        public string LineUp()
-        {
-            if (!_isActive || _lines.Length == 0) return null;
-
-            if (_lineIndex <= 0)
-                return null; // At top boundary
-
-            _lineIndex--;
-            _wordIndex = 0;
-            _lastNavMode = NavMode.Line;
-
-            return GetCurrentLineText();
-        }
+        public string LineUp() => MoveLine(-1);
 
         /// <summary>
         /// Moves down one line. Returns the line text,
         /// or null if already at the bottom (caller should announce boundary).
         /// </summary>
-        public string LineDown()
-        {
-            if (!_isActive || _lines.Length == 0) return null;
-
-            if (_lineIndex >= _lines.Length - 1)
-                return null; // At bottom boundary
-
-            _lineIndex++;
-            _wordIndex = 0;
-            _lastNavMode = NavMode.Line;
-
-            return GetCurrentLineText();
-        }
+        public string LineDown() => MoveLine(1);
 
         /// <summary>
         /// Moves to the previous word. Returns the word text,
         /// or null if at beginning of line (caller should announce boundary).
         /// When entering a line from the right, start at its last word.
         /// </summary>
-        public string WordLeft()
-        {
-            if (!_isActive || _lines.Length == 0) return null;
-
-            string[] words = GetCurrentWords();
-            if (words.Length == 0) return ""; // blank line
-
-            if (_lastNavMode != NavMode.Word)
-            {
-                _wordIndex = words.Length - 1;
-                _lastNavMode = NavMode.Word;
-                return words[_wordIndex];
-            }
-
-            if (_wordIndex <= 0)
-                return null; // At beginning
-
-            _wordIndex--;
-            return words[_wordIndex];
-        }
+        public string WordLeft() => Within(_cursor.WordLeft);
 
         /// <summary>
         /// Moves to the next word. Returns the word text,
         /// or null if at end of line (caller should announce boundary).
         /// When reading forward, start with the first word.
         /// </summary>
-        public string WordRight()
-        {
-            if (!_isActive || _lines.Length == 0) return null;
+        public string WordRight() => Within(_cursor.WordRight);
 
-            string[] words = GetCurrentWords();
-            if (words.Length == 0) return ""; // blank line
+        /// <summary>
+        /// Moves to the previous character and describes it, with "cap" before a capital.
+        /// From a word, starts at its last character. Returns null at the beginning of the line.
+        /// </summary>
+        public string CharacterLeft() => Within(_cursor.CharacterLeft);
 
-            if (_lastNavMode != NavMode.Word)
-            {
-                _wordIndex = 0;
-                _lastNavMode = NavMode.Word;
-                return words[_wordIndex];
-            }
-
-            if (_wordIndex >= words.Length - 1)
-                return null; // At end
-
-            _wordIndex++;
-            return words[_wordIndex];
-        }
+        /// <summary>
+        /// Moves to the next character and describes it, with "cap" before a capital.
+        /// From a word, starts at its first character. Returns null at the end of the line.
+        /// </summary>
+        public string CharacterRight() => Within(_cursor.CharacterRight);
 
         /// <summary>Jump to a line, dropping any previous word selection.</summary>
         public void GoToLine(int index)
         {
             if (!_isActive) return;
             _lineIndex = Math.Max(0, Math.Min(index, _lines.Length - 1));
-            _wordIndex = 0;
-            _lastNavMode = NavMode.Line;
+            _cursor.Reset(ReviewCursor.Unit.Line);
+            SpellHandler.Offer(GetCurrentLineText());
         }
 
         /// <summary>
-        /// Returns text suitable for copying: current word if in word mode, current line otherwise.
-        /// Returns null if nothing to copy.
+        /// Returns text suitable for copying or spelling: the current word after a word or
+        /// character move, the current line otherwise. Returns null if nothing to copy.
         /// </summary>
         public string CopyText()
         {
             if (!_isActive || _lines.Length == 0) return null;
-
-            if (_lastNavMode == NavMode.Word)
-            {
-                string[] words = GetCurrentWords();
-                if (words.Length == 0 || _wordIndex < 0 || _wordIndex >= words.Length)
-                    return null;
-                return words[_wordIndex];
-            }
-
-            string line = _lines[_lineIndex].Trim();
-            return string.IsNullOrEmpty(line) ? null : line;
+            return _cursor.Current(GetCurrentLineText());
         }
 
         /// <summary>
@@ -206,8 +127,7 @@ namespace GreyHaccess
         {
             _lines = Array.Empty<string>();
             _lineIndex = 0;
-            _wordIndex = 0;
-            _lastNavMode = NavMode.None;
+            _cursor.Reset(ReviewCursor.Unit.None);
             _isActive = false;
         }
 
@@ -215,19 +135,29 @@ namespace GreyHaccess
 
         #region Private Methods
 
-        /// <summary>
-        /// Gets words from the current line, filtering empty entries.
-        /// </summary>
-        private string[] GetCurrentWords()
+        private string MoveLine(int step)
         {
-            if (_lineIndex < 0 || _lineIndex >= _lines.Length)
-                return Array.Empty<string>();
+            if (!_isActive || _lines.Length == 0) return null;
+            int target = _lineIndex + step;
+            if (target < 0 || target >= _lines.Length)
+            {
+                SpellHandler.Offer(CopyText());
+                return null; // At a boundary
+            }
+            _lineIndex = target;
+            _cursor.Reset(ReviewCursor.Unit.Line);
+            string line = GetCurrentLineText();
+            SpellHandler.Offer(line);
+            return line;
+        }
 
-            string line = _lines[_lineIndex].Trim();
-            if (string.IsNullOrEmpty(line))
-                return Array.Empty<string>();
-
-            return line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        private string Within(Func<string, string> move)
+        {
+            if (!_isActive || _lines.Length == 0) return null;
+            string line = GetCurrentLineText();
+            string result = move(line);
+            SpellHandler.Offer(_cursor.Current(line));
+            return result;
         }
 
         #endregion

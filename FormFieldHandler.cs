@@ -224,19 +224,30 @@ namespace GreyHaccess
             return true;
         }
 
+        /// <summary>
+        /// The focused field's selection, or the line with the caret, for F2 pressed twice.
+        /// Null when no field has the keyboard or its value is private.
+        /// </summary>
+        internal static string SpellTarget()
+        {
+            var field = EventSystem.current?.currentSelectedGameObject?.GetComponent<TMP_InputField>();
+            if (!Current(field) || Hidden(field)) return null;
+            string text = field.text ?? "";
+            int focus = Mathf.Clamp(field.selectionStringFocusPosition, 0, text.Length);
+            int anchor = Mathf.Clamp(field.selectionStringAnchorPosition, 0, text.Length);
+            if (anchor != focus) return Range(text, anchor, focus);
+            Bounds(text, focus, out int start, out int end, out _, out _);
+            return text.Substring(start, end - start);
+        }
+
         private static string Range(string value, int a, int b) =>
             value.Substring(Math.Min(a, b), Math.Abs(a - b));
 
+        // A single character, a line break included, is named and marked when it is a capital.
         private static string Describe(string value)
         {
-            switch (value)
-            {
-                case "": return Loc.Get("field_blank");
-                case " ": return Loc.Get("editor_space");
-                case "\t": return Loc.Get("editor_tab");
-                case "\v": case "\r": case "\n": case "\r\n": return Loc.Get("field_newline");
-                default: return value;
-            }
+            if (value.Length == 0) return Loc.Get("field_blank");
+            return value == "\r\n" || new StringInfo(value).LengthInTextElements == 1 ? Spelling.Character(value) : value;
         }
 
         private static string Character(string text, int focus, bool word)
@@ -252,7 +263,18 @@ namespace GreyHaccess
 
         private static string Line(string text, int focus)
         {
-            int number = 1, total = 1, start = 0, end = text.Length;
+            Bounds(text, focus, out int start, out int end, out int number, out int total);
+            int column = 1 + new StringInfo(text.Substring(start, focus - start)).LengthInTextElements;
+            return Loc.Get("editor_position", number, total, column, Describe(text.Substring(start, end - start)));
+        }
+
+        // The line that contains the caret, and its number among all lines.
+        private static void Bounds(string text, int focus, out int start, out int end, out int number, out int total)
+        {
+            number = 1;
+            total = 1;
+            start = 0;
+            end = text.Length;
             for (int i = 0; i < text.Length; i++)
             {
                 if (text[i] != '\n' && text[i] != '\r' && text[i] != '\v') continue;
@@ -261,8 +283,6 @@ namespace GreyHaccess
                 if (text[i] == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
                 if (i < focus) { number++; start = i + 1; }
             }
-            int column = 1 + new StringInfo(text.Substring(start, focus - start)).LengthInTextElements;
-            return Loc.Get("editor_position", number, total, column, Describe(text.Substring(start, end - start)));
         }
     }
 }

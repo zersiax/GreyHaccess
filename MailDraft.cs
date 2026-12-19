@@ -319,19 +319,21 @@ namespace GreyHaccess
 
         private static void ReviewTemplate()
         {
-            if (Main.ShiftHeld)
+            bool up = Input.GetKeyDown(KeyCode.UpArrow), down = Input.GetKeyDown(KeyCode.DownArrow);
+            bool left = Input.GetKeyDown(KeyCode.LeftArrow), right = Input.GetKeyDown(KeyCode.RightArrow);
+            // Shift copies, or with Left and Right moves by character.
+            if (Main.ShiftHeld && !left && !right)
             {
                 if (Input.GetKeyDown(KeyCode.C)) HandleReviewCopy();
                 return;
             }
-            bool up = Input.GetKeyDown(KeyCode.UpArrow), down = Input.GetKeyDown(KeyCode.DownArrow);
-            bool left = Input.GetKeyDown(KeyCode.LeftArrow), right = Input.GetKeyDown(KeyCode.RightArrow);
             if (!up && !down && !left && !right) return;
             if (!_emailReview.IsActive)
             {
                 _emailReview.SetContent(TemplateText());
                 if (up || down)
                 {
+                    _emailReview.GoToLine(0);
                     string line = _emailReview.GetCurrentLineText();
                     ScreenReader.Say(line.Length == 0 ? Loc.Get("mail_review_blank") : line);
                     return;
@@ -339,6 +341,7 @@ namespace GreyHaccess
             }
             if (up) HandleReviewLineUp();
             else if (down) HandleReviewLineDown();
+            else if (Main.ShiftHeld) HandleReviewCharacter(left);
             else if (left) HandleReviewWordLeft();
             else HandleReviewWordRight();
         }

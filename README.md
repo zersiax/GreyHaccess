@@ -2,14 +2,14 @@
 
 GreyHaccess is a free screen reader accessibility mod for [Grey Hack](https://store.steampowered.com/app/605230/Grey_Hack/), the hacking simulator by Loading Home. It reads the game's desktop, windows and terminal through your screen reader and braille display, and adds keyboard controls for everything that otherwise needs the mouse. Speech is in English.
 
-Version 1.3.2 is a beta. It was checked against Grey Hack Steam build 27336674 on 64-bit Windows. So far it has been played live through the early tutorial. The rest has passed automated checks inside the game, but not yet live play. Please [report anything that doesn't work](#reporting-problems).
+Version 1.3.3 is a beta. It was checked against Grey Hack Steam build 27487116 on 64-bit Windows. So far it has been played live through the early tutorial. The rest has passed automated checks inside the game, but not yet live play. Please [report anything that doesn't work](#reporting-problems).
 
 ## What it covers
 
 - Startup, game modes, computer setup and the welcome screen
 - The desktop, Main Menu, task switching, system tray and notifications
 - File Explorer, Open and Save dialogs, Notepad and the code editor
-- The terminal, with automatic reading of new output and line and word review
+- The terminal, with automatic reading of new output and line, word and character review
 - Mail with its templates, the Browser, shops, the bank and router pages
 - Security cameras and traffic cameras
 - The network map, the LAN map (ScanLan), LAN Configuration and Company Admin
@@ -26,7 +26,7 @@ Version 1.3.2 is a beta. It was checked against Grey Hack Steam build 27336674 o
 ## Install with the installer
 
 1. Close Grey Hack.
-2. Download `GreyHaccess-v1.3.2.zip` from the [latest release](https://github.com/zersiax/GreyHaccess/releases/latest), open it and run `GreyHaccess-Installer.exe`. The same page also has `GreyHaccess-Installer.exe` on its own, which works without the ZIP. The installer isn't signed, so Windows SmartScreen may say it protected your PC. Choose More info, then Run anyway.
+2. Download `GreyHaccess-v1.3.3.zip` from the [latest release](https://github.com/zersiax/GreyHaccess/releases/latest), open it and run `GreyHaccess-Installer.exe`. The same page also has `GreyHaccess-Installer.exe` on its own, which works without the ZIP. The installer isn't signed, so Windows SmartScreen may say it protected your PC. Choose More info, then Run anyway.
 3. The installer finds Grey Hack in your Steam libraries and puts the cursor on Install or update. If it doesn't find the game, type the folder that contains `Grey Hack.exe` in the Game folder field, or choose Browse.
 4. Press Enter to install. If MelonLoader 0.7.3 or newer is missing, the installer downloads it from its official GitHub release and checks it first. It then installs GreyHaccess and Prism. The status field announces each step and the result, and a message confirms when it's done.
 5. Start your screen reader, then start Grey Hack. Listen for “GreyHaccess loaded. F1 for help.” The first start with MelonLoader takes a little longer.
@@ -41,7 +41,7 @@ The [Accessibility Mod Manager](https://github.com/RealAmethyst/AccessibilityMod
 
 1. Close Grey Hack and open its folder. In the Steam library, open the context menu on Grey Hack, choose Manage, then Browse local files.
 2. If MelonLoader isn't installed yet, download [MelonLoader.x64.zip, version 0.7.3](https://github.com/LavaGang/MelonLoader/releases/download/v0.7.3/MelonLoader.x64.zip) and extract it into that folder. `version.dll` and the `MelonLoader` folder then sit next to `Grey Hack.exe`.
-3. Extract the whole `GreyHaccess-v1.3.2.zip` into the same folder and allow it to replace older files. You don't need `GreyHaccess-Installer.exe` for this, and you can delete it from the game folder.
+3. Extract the whole `GreyHaccess-v1.3.3.zip` into the same folder and allow it to replace older files. You don't need `GreyHaccess-Installer.exe` for this, and you can delete it from the game folder.
 4. Check that `prism.dll` is next to `Grey Hack.exe`, that `GreyHaccess.dll` is in `Mods`, and that the `GreyHaccess` folder holds this manual, the licence and Prism's notices.
 5. Start your screen reader, then start Grey Hack. Listen for “GreyHaccess loaded. F1 for help.” Ctrl+F11 says which output Prism chose.
 
@@ -73,6 +73,15 @@ The [Accessibility Mod Manager](https://github.com/RealAmethyst/AccessibilityMod
 - Ctrl+F8 reads past notifications, newest first. Ctrl+Shift+F8 moves forward again.
 - F8 enters the system tray. Left and Right move between available items, including the menu, network, resource indicators, clipboard and clock. Enter activates an item. Use Up and Down in the Wi-Fi list. Escape leaves a panel. F8 or Escape leaves the tray.
 
+## Capitals and spelling
+
+Passwords, file names and commands in Grey Hack are case-sensitive.
+
+- Wherever the mod reads a single character, a capital letter is read with “cap” before it. This covers Left and Right in the terminal, text fields and editors, character review, and a single deleted or selected character. Characters you type are echoed by your screen reader, with its own settings for capitals.
+- Every review mode moves by character with Ctrl+Shift+Left and Ctrl+Shift+Right: the terminal, Mail and its templates, the PDF reader, the Manual and camera notes. Ctrl+Shift+Right starts at the first character of the current word and Ctrl+Shift+Left at its last. After a line move they start at the ends of the line. Ctrl+Left and Ctrl+Right then continue from that character's word.
+- Press F2 twice quickly to spell. In review it spells the current word, or the line after a line move. Outside review it spells what you typed after the terminal prompt, the line or selection in a text field, or the line in Notepad and the code editor. In a text field Shift+F2 twice spells too. A third press reads normally again.
+- Each spelled character is spoken on its own. Braille shows the whole text. Your screen reader names the symbols, so set its punctuation level high enough for the ones you need.
+
 ## Files and folders
 
 The same icon controls work on the desktop, in File Explorer and in the file list of an Open or Save dialog.
@@ -99,7 +108,7 @@ The same icon controls work on the desktop, in File Explorer and in the file lis
 - Up and Down recall command history, Tab requests completion and Left and Right give caret feedback.
 - F2 reads the current line and its position. F5 reads up to ten recent lines.
 - Ctrl+Up starts line review. Ctrl+Up and Ctrl+Down move through the output. Ctrl+Home and Ctrl+End jump to the beginning and end during review. F5 reads up to ten lines starting at the review position.
-- Ctrl+Right starts at the first word and moves forward. Ctrl+Left starts at the last word and moves backward. Ctrl+Shift+C copies the current word or line.
+- Ctrl+Right starts at the first word and moves forward. Ctrl+Left starts at the last word and moves backward. Add Shift to move by character. Ctrl+Shift+C copies the current word or line.
 - Ctrl+Shift+V pastes in the terminal. In the game's other text fields, such as those in Mail and the Browser, both Ctrl+V and Ctrl+Shift+V paste. The mod then says what was pasted, or why nothing was.
 - Move down past the last line or type to return to live input. Hidden input is announced without its contents.
 
@@ -113,7 +122,7 @@ The same icon controls work on the desktop, in File Explorer and in the file lis
 ## In-game PDF reader and News
 
 - In the PDF reader, Ctrl+O opens a document. Up and Down read by line. Home and End go to the first and last lines. F2 repeats the current line and F5 reads the document.
-- Ctrl+Left and Ctrl+Right move by word. Ctrl+Shift+C copies the current word or line. Each open document keeps its own reading position. Only displayed text is available. Images have no description.
+- Ctrl+Left and Ctrl+Right move by word, and with Shift by character. Ctrl+Shift+C copies the current word or line. Each open document keeps its own reading position. Only displayed text is available. Images have no description.
 - In News, Up and Down browse headlines. Home and End go to the first and last. F2 repeats a headline. Enter or F5 reads its category, date, summary and any highlight.
 - Left and Right change the News category. Ctrl+R refreshes the feed.
 
@@ -122,12 +131,12 @@ The same icon controls work on the desktop, in File Explorer and in the file lis
 - On the sign-in panel, Tab and Shift+Tab move between Account, Password and Sign in. Ctrl+Enter submits. F2 reads the field. Filled passwords read as “Hidden”.
 - When the game masks addresses, Mail applies that masking to speech, braille and message review. Changing a streaming option clears the current review text.
 - Up and Down select messages. I and O choose Inbox and Outbox. Alt+Up and Alt+Down move within a thread. F2 repeats the selected message, including its text.
-- Ctrl+Up and Ctrl+Down review lines. Ctrl+Left and Ctrl+Right review words. Ctrl+Shift+C copies the current word or line.
+- Ctrl+Up and Ctrl+Down review lines. Ctrl+Left and Ctrl+Right review words, and with Shift characters. Ctrl+Shift+C copies the current word or line.
 - A reads the attachment name. Shift+A opens the download dialog. Delete requests deletion of the selected message.
 - W starts a draft. R replies to the selected message. Tab and Shift+Tab move through draft fields. F2 reads the field and F10 opens the attachment picker.
 - In a draft, Escape leaves a text field for the templates. Up and Down browse templates and Enter selects one. Backspace outside a field returns to the inbox.
 - A template replaces the body field with text and can leave blanks, such as the name of the person you pretend to be. Tab goes from the recipient to the text and then to each blank. Enter on a blank opens a small window where you type or paste the value. Enter accepts it and Escape cancels. F2 repeats where you are.
-- Outside a text field, Ctrl+Up, Ctrl+Down, Ctrl+Left and Ctrl+Right review the template's text.
+- Outside a text field, Ctrl+Up, Ctrl+Down, Ctrl+Left and Ctrl+Right review the template's text, and Ctrl+Shift+Left and Ctrl+Shift+Right move by character.
 - “Remove template”, the last Tab stop, brings back the empty body field. The reverse shell template also has its settings here. The game requires a public IP address and port before it sends that email.
 - If blanks are still empty, the first Ctrl+Enter names them. Press it again to send anyway.
 - Ctrl+Enter sends the draft or an open reply. Use it only when ready to send.
@@ -164,7 +173,7 @@ A camera page asks for its password first. That panel works like any other form.
 - Text is only read when it is large enough in the picture. Without zoom, most notes are “too small to read”. Turn until the note is in the center, then zoom in. The mod reads the note as soon as it can be read.
 - F5 lists what is in view, from left to right. F2 reads the camera, its direction and zoom.
 - Tab and Shift+Tab, Home and End choose an item in view. While you turn, the mod says where the chosen item moves and when it leaves the picture. This helps to center a note before you zoom.
-- Enter copies the chosen note. Ctrl+Up and Ctrl+Down read it by line, Ctrl+Left and Ctrl+Right by word, and Ctrl+Shift+C copies the line or word. The camera doesn't turn while Ctrl is held.
+- Enter copies the chosen note. Ctrl+Up and Ctrl+Down read it by line, Ctrl+Left and Ctrl+Right by word and Ctrl+Shift+Left and Ctrl+Shift+Right by character. Ctrl+Shift+C copies the line or word. The camera doesn't turn while Ctrl is held.
 - A person's name is the one the game shows under the mouse. Notes hidden behind a wall or a cubicle aren't read.
 - When the game masks addresses for streaming, Enter on a sticky note copies the masked address, as a click does in the game.
 
@@ -212,7 +221,7 @@ AdminMonitor.exe is the only program that warns you about an active trace. Open 
 ## Manual
 
 - Up, Down, Home and End move through sections and entries. Enter opens one. Backspace returns from a page to its list, then goes up a level.
-- An entry is read when it opens. Up and Down then read its lines. Ctrl+Left and Ctrl+Right move by word, and Ctrl+Shift+C copies the current word or line. C reads the whole page and R repeats your position.
+- An entry is read when it opens. Up and Down then read its lines. Ctrl+Left and Ctrl+Right move by word, and with Shift by character. Ctrl+Shift+C copies the current word or line. C reads the whole page and R repeats your position.
 - Tab and Shift+Tab move between links, headings and the Source Code button. Enter opens a link or button, and expands or collapses a heading.
 - Ctrl+F searches all entries. The number of matches is spoken when you pause typing. Enter or Down goes to the results.
 - Alt+Left and Alt+Right follow the page history, for example back from a link. Alt+H goes to the main sections.
@@ -274,7 +283,7 @@ The repository holds only the mod's own code. Building it needs:
 dotnet build .\GreyHaccess.csproj -c Release -p:DeployMod=false
 ```
 
-Without `-p:DeployMod=false`, the build also copies the mod and Prism into the game folder. The default game folder is the usual Steam location. Pass `"-p:GameDir=D:\SteamLibrary\steamapps\common\Grey Hack"` for another one. `scripts\Package-Release.ps1 -Version 1.3.2` builds the installer and the two release archives in `dist`. The installer also needs the .NET Framework 4.8 targeting pack.
+Without `-p:DeployMod=false`, the build also copies the mod and Prism into the game folder. The default game folder is the usual Steam location. Pass `"-p:GameDir=D:\SteamLibrary\steamapps\common\Grey Hack"` for another one. `scripts\Package-Release.ps1 -Version 1.3.3` builds the installer and the two release archives in `dist`. The installer also needs the .NET Framework 4.8 targeting pack.
 
 ## Licence and credits
 

@@ -393,14 +393,17 @@ namespace GreyHaccess
             // Ctrl+Left/Right: word navigation in email review
             if (ctrl && !inputFocused && _emailReview.IsActive)
             {
+                // With Shift, move by character.
                 if (Input.GetKeyDown(KeyCode.LeftArrow))
                 {
-                    HandleReviewWordLeft();
+                    if (shift) HandleReviewCharacter(true);
+                    else HandleReviewWordLeft();
                     return;
                 }
                 if (Input.GetKeyDown(KeyCode.RightArrow))
                 {
-                    HandleReviewWordRight();
+                    if (shift) HandleReviewCharacter(false);
+                    else HandleReviewWordRight();
                     return;
                 }
             }
@@ -568,6 +571,7 @@ namespace GreyHaccess
                     InitializeEmailReview(mail, _messageIndex);
                     if (_emailReview.IsActive)
                     {
+                        _emailReview.GoToLine(0);
                         string line = _emailReview.GetCurrentLineText();
                         string text = string.IsNullOrEmpty(line)
                             ? Loc.Get("mail_review_blank") : line;
@@ -607,6 +611,7 @@ namespace GreyHaccess
                     InitializeEmailReview(mail, _messageIndex);
                     if (_emailReview.IsActive)
                     {
+                        _emailReview.GoToLine(0);
                         string line = _emailReview.GetCurrentLineText();
                         string text = string.IsNullOrEmpty(line)
                             ? Loc.Get("mail_review_blank") : line;
@@ -670,6 +675,18 @@ namespace GreyHaccess
             {
                 ScreenReader.Say(result);
             }
+        }
+
+        /// <summary>
+        /// Handles Ctrl+Shift+Left and Ctrl+Shift+Right: move by character in the current line.
+        /// </summary>
+        private static void HandleReviewCharacter(bool left)
+        {
+            string result = left ? _emailReview.CharacterLeft() : _emailReview.CharacterRight();
+            if (result == null)
+                ScreenReader.Say(Loc.Get(left ? "mail_review_beginning" : "mail_review_end"));
+            else
+                ScreenReader.Say(result.Length == 0 ? Loc.Get("mail_review_blank") : result);
         }
 
         /// <summary>

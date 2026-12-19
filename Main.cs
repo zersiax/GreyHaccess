@@ -20,7 +20,7 @@ using System.Collections;
 // referencing game types too early.
 // ============================================================================
 
-[assembly: MelonInfo(typeof(GreyHaccess.Main), "GreyHaccess", "1.3.2", "Florian Beijers")]
+[assembly: MelonInfo(typeof(GreyHaccess.Main), "GreyHaccess", "1.3.3", "Florian Beijers")]
 [assembly: MelonGame("Loading Home", "Grey Hack")]
 
 namespace GreyHaccess
@@ -302,6 +302,8 @@ namespace GreyHaccess
         /// </summary>
         private bool ProcessHotkeys()
         {
+            // Before every F2 reader, so a second F2 spells instead of reading again.
+            if (SpellHandler.Update()) return true;
             if (ControlHeld && !AltHeld && Input.GetKeyDown(KeyCode.F8))
             {
                 UIFocusHandler.ReviewNotification(ShiftHeld);

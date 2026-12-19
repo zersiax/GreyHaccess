@@ -626,7 +626,7 @@ namespace GreyHaccess
         private static void ReviewWords()
         {
             bool left = Input.GetKeyDown(KeyCode.LeftArrow), copy = Main.ShiftHeld && Input.GetKeyDown(KeyCode.C);
-            if (!copy && (Main.ShiftHeld || (!left && !Input.GetKeyDown(KeyCode.RightArrow)))) return;
+            if (!copy && !left && !Input.GetKeyDown(KeyCode.RightArrow)) return;
             var rows = Rows();
             if (NoPage(rows)) return;
             if (_row < 0) Select(rows, 0);
@@ -637,7 +637,9 @@ namespace GreyHaccess
                 ScreenReader.Say(text == null ? Loc.Get("terminal_nothing_to_copy") : Loc.Get("terminal_copied", text));
                 return;
             }
-            string word = left ? Words.WordLeft() : Words.WordRight();
+            // With Shift, move by character.
+            string word = Main.ShiftHeld ? left ? Words.CharacterLeft() : Words.CharacterRight() :
+                left ? Words.WordLeft() : Words.WordRight();
             ScreenReader.Say(word ?? Loc.Get(left ? "terminal_beginning_of_line" : "terminal_end_of_line"));
         }
 
@@ -658,7 +660,12 @@ namespace GreyHaccess
                 Loc.Get("terminal_line", _row + 1, rows.Count, rows[_row].Spoken);
         }
 
-        private static void Repeat() => ScreenReader.Say(Position());
+        private static void Repeat()
+        {
+            // A second F2 spells the reviewed word, or the line.
+            if (_inPage && _row >= 0) SpellHandler.Offer(Words.CopyText());
+            ScreenReader.Say(Position());
+        }
 
         #endregion
 
